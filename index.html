@@ -569,25 +569,25 @@ details.more > summary::-webkit-details-marker { display: none; }
   .ps-track { scroll-behavior: auto; }
   .ps-btn { transition: none; }
 }
-/* Background music: floating toggle */
+/* Background music: compact floating toggle */
 .bgm-toggle {
-  position: fixed; z-index: 80; right: max(18px, env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom));
-  display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 24px 0 18px;
-  border-radius: 999px; border: 1.5px solid rgb(255 255 255 / .45); background: var(--gold); color: var(--ink);
-  font: inherit; font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; cursor: pointer;
-  box-shadow: 0 14px 32px rgb(var(--ink-rgb) / .32), 0 3px 8px rgb(var(--ink-rgb) / .2);
-  transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .15s ease;
+  position: fixed; z-index: 80; right: max(16px, env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom));
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border-radius: 50%; border: 1.5px solid rgb(255 255 255 / .5); background: var(--gold); color: var(--ink);
+  font: inherit; cursor: pointer;
+  box-shadow: 0 8px 20px rgb(var(--ink-rgb) / .28), 0 2px 6px rgb(var(--ink-rgb) / .18);
+  transition: background-color .2s ease, border-color .2s ease, transform .15s ease;
 }
 .bgm-toggle:hover { background: #D6BA84; }
-.bgm-toggle:active { transform: scale(.97); }
-.bgm-toggle:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--night), 0 14px 32px rgb(var(--ink-rgb) / .32); }
-.bgm-toggle:not(.is-on) { background: var(--paper); color: var(--ink); border-color: var(--rule); }
+.bgm-toggle:active { transform: scale(.94); }
+.bgm-toggle:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--night), 0 8px 20px rgb(var(--ink-rgb) / .28); }
+.bgm-toggle:not(.is-on) { background: var(--paper); border-color: var(--rule); }
 .bgm-toggle:not(.is-on):hover { background: var(--mist); }
-.bgm-ico { width: 20px; height: 20px; display: grid; place-items: center; color: var(--ink); }
+.bgm-ico { width: 18px; height: 18px; display: grid; place-items: center; color: var(--ink); }
 .bgm-toggle:not(.is-on) .bgm-ico { color: var(--night); }
-.bgm-note { width: 20px; height: 20px; display: block; }
-.bgm-eq { display: none; align-items: flex-end; justify-content: center; gap: 2.5px; width: 18px; height: 16px; }
-.bgm-eq i { width: 3.5px; height: 45%; border-radius: 2px; background: currentColor; }
+.bgm-note { width: 18px; height: 18px; display: block; }
+.bgm-eq { display: none; align-items: flex-end; justify-content: center; gap: 2px; width: 16px; height: 14px; }
+.bgm-eq i { width: 3px; height: 45%; border-radius: 2px; background: currentColor; }
 .bgm-eq i:nth-child(2) { height: 85%; }
 .bgm-eq i:nth-child(3) { height: 60%; }
 .bgm-toggle.is-on .bgm-note { display: none; }
@@ -596,17 +596,31 @@ details.more > summary::-webkit-details-marker { display: none; }
 .bgm-toggle.is-playing .bgm-eq i:nth-child(2) { animation-delay: -.37s; }
 .bgm-toggle.is-playing .bgm-eq i:nth-child(3) { animation-delay: -.74s; }
 @keyframes bgm-eq { 0%, 100% { height: 30%; } 50% { height: 100%; } }
+/* The label names the button; it shows as a small tip on mouse hover, on keyboard focus,
+   and briefly when the music first starts. */
+.bgm-label {
+  position: absolute; right: calc(100% + 10px); top: 50%; transform: translate(4px, -50%);
+  padding: 6px 10px; border-radius: 8px; border: 1px solid rgb(201 169 110 / .5);
+  background: var(--night); color: var(--paper); font-size: .8125rem; font-weight: 600; line-height: 1.2; white-space: nowrap;
+  box-shadow: 0 6px 16px rgb(var(--ink-rgb) / .25);
+  opacity: 0; pointer-events: none; transition: opacity .15s ease, transform .15s ease;
+}
+@media (hover: hover) {
+  .bgm-toggle:hover .bgm-label { opacity: 1; transform: translate(0, -50%); }
+}
+.bgm-toggle:focus-visible .bgm-label, .bgm-toggle.is-intro .bgm-label { opacity: 1; transform: translate(0, -50%); }
 .bgm-toggle.is-intro::after {
   content: ""; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid var(--gold);
   pointer-events: none; animation: bgm-ring 1.3s ease-out 2;
 }
-@keyframes bgm-ring { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.3); } }
+@keyframes bgm-ring { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.45); } }
 @media (max-width: 600px) {
-  .bgm-toggle { height: 48px; padding: 0 20px 0 15px; font-size: .9375rem; right: max(12px, env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .bgm-toggle { width: 42px; height: 42px; right: max(12px, env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .bgm-toggle.is-playing .bgm-eq i { animation: none; }
   .bgm-toggle.is-intro::after { animation: none; display: none; }
+  .bgm-label { transition: none; }
 }
 /* Welcome screen, shown only where the browser holds sound back until a click */
 .bgm-gate {
