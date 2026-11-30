@@ -608,6 +608,35 @@ details.more > summary::-webkit-details-marker { display: none; }
   .bgm-toggle.is-playing .bgm-eq i { animation: none; }
   .bgm-toggle.is-intro::after { animation: none; display: none; }
 }
+/* Welcome screen, shown only where the browser holds sound back until a click */
+.bgm-gate {
+  position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 24px;
+  background: rgb(var(--canvas-rgb) / .9); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  opacity: 0; transition: opacity .35s ease;
+}
+.bgm-gate[hidden] { display: none; }
+.bgm-gate.is-shown { opacity: 1; }
+.bgm-gate-inner { width: 100%; max-width: 440px; text-align: center; color: var(--paper); }
+.bgm-gate-name { margin: 0 0 32px; font-weight: 800; font-size: clamp(2.25rem, 1.8rem + 2vw, 3rem); line-height: 1.1; letter-spacing: -0.05em; }
+.bgm-gate-name span { display: block; margin-top: 10px; font-family: var(--latin); font-style: italic; font-weight: 400; font-size: clamp(1.25rem, 1.1rem + .6vw, 1.5rem); letter-spacing: 0; color: var(--gold); }
+.bgm-gate-go {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 58px; padding: 0 30px;
+  border: 0; border-radius: 999px; background: var(--gold); color: var(--ink); cursor: pointer;
+  font: inherit; font-size: 1.0625rem; font-weight: 700; letter-spacing: -0.01em;
+  box-shadow: 0 16px 36px rgb(0 0 0 / .35); transition: background-color .2s ease, transform .15s ease;
+}
+.bgm-gate-go svg { width: 20px; height: 20px; flex: none; }
+.bgm-gate-go:hover { background: #D6BA84; }
+.bgm-gate-go:active { transform: scale(.97); }
+.bgm-gate-skip {
+  display: block; margin: 20px auto 0; padding: 8px 12px; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: .9375rem; color: rgb(255 255 255 / .8); text-decoration: underline; text-underline-offset: 4px;
+}
+.bgm-gate-skip:hover { color: var(--paper); }
+.bgm-gate-go:focus-visible, .bgm-gate-skip:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
+.bgm-gate-note { margin: 24px 0 0; font-size: .8125rem; line-height: 1.6; color: rgb(255 255 255 / .62); }
+html.bgm-gate-open { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .bgm-gate { transition: none; } }
 </style>
 </head>
 <body>
@@ -1420,6 +1449,14 @@ details.more > summary::-webkit-details-marker { display: none; }
   }
 })();
 </script>
+<div class="bgm-gate" id="bgm-gate" role="dialog" aria-modal="true" aria-labelledby="bgm-gate-title" hidden>
+  <div class="bgm-gate-inner">
+    <p class="bgm-gate-name" id="bgm-gate-title">정재우<span lang="en">Jae Woo Jeong, Ph.D.</span></p>
+    <button class="bgm-gate-go" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 17V5.6l10-2.1V15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.6" cy="17" r="2.4" fill="currentColor"/><circle cx="16.6" cy="15" r="2.4" fill="currentColor"/></svg>음악과 함께 둘러보기</button>
+    <button class="bgm-gate-skip" type="button">음악 없이 둘러보기</button>
+    <p class="bgm-gate-note">음악은 오른쪽 아래 버튼으로 언제든 끌 수 있어요.</p>
+  </div>
+</div>
 <button class="bgm-toggle is-on" id="bgm-toggle" type="button">
   <span class="bgm-ico" aria-hidden="true">
     <svg class="bgm-note" viewBox="0 0 24 24" focusable="false"><path d="M9 17V5.6l10-2.1V15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.6" cy="17" r="2.4" fill="currentColor"/><circle cx="16.6" cy="15" r="2.4" fill="currentColor"/></svg>
@@ -1492,15 +1529,47 @@ details.more > summary::-webkit-details-marker { display: none; }
 
   // Where the browser blocks sound until the visitor interacts, start on the first tap, click or key.
   function onFirstGesture(e) {
-    if (btn.contains(e.target)) return;
+    if (btn.contains(e.target) || (gate && gate.contains(e.target))) return;
     if (!wantOn || started) { detach(); return; }
     start().then(function (ok) { if (ok) detach(); });
   }
   function attach() { GESTURES.forEach(function (t) { document.addEventListener(t, onFirstGesture, true); }); }
   function detach() { GESTURES.forEach(function (t) { document.removeEventListener(t, onFirstGesture, true); }); }
 
+  // Welcome screen: one click that both opens the site and lets the music start.
+  var gate = document.getElementById("bgm-gate");
+  function openGate() {
+    if (!gate) return;
+    gate.hidden = false;
+    document.documentElement.classList.add("bgm-gate-open");
+    requestAnimationFrame(function () { gate.classList.add("is-shown"); });
+    setTimeout(function () { try { gate.querySelector(".bgm-gate-go").focus({ preventScroll: true }); } catch (e) {} }, 60);
+  }
+  function closeGate() {
+    if (!gate || gate.hidden) return;
+    gate.classList.remove("is-shown");
+    document.documentElement.classList.remove("bgm-gate-open");
+    setTimeout(function () { gate.hidden = true; }, 380);
+  }
+  if (gate) {
+    gate.querySelector(".bgm-gate-go").addEventListener("click", function () {
+      wantOn = true; heldByVideo = false; detach(); start(); render(); closeGate();
+    });
+    gate.querySelector(".bgm-gate-skip").addEventListener("click", function () {
+      wantOn = false; remember(); detach(); render(); closeGate();
+    });
+    gate.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { closeGate(); return; }
+      if (e.key !== "Tab") return;
+      var items = gate.querySelectorAll("button");
+      var first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+  }
+
   render();
-  if (wantOn) start().then(function (ok) { if (!ok && !started) attach(); });
+  if (wantOn) start().then(function (ok) { if (!ok && !started) { attach(); openGate(); } });
 
   btn.addEventListener("click", function () {
     wantOn = !wantOn;
