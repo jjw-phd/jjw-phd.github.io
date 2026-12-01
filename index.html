@@ -658,7 +658,23 @@ details.more > summary::-webkit-details-marker { display: none; }
 .bgm-gate-note { margin: 24px 0 0; font-size: .8125rem; line-height: 1.6; color: rgb(255 255 255 / .62); }
 html.bgm-gate-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .bgm-gate { transition: none; } }
-.foot-note { flex-basis: 100%; font-size: .75rem; color: rgb(255 255 255 / .42); }
+.foot-link { margin-left: 16px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.foot-link:hover { color: var(--paper); }
+.pp { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 20px; }
+.pp[hidden] { display: none; }
+.pp::before { content: ""; position: absolute; inset: 0; background: var(--canvas); opacity: .8; }
+.pp-panel { position: relative; width: min(100%, 560px); max-height: min(86vh, 760px); overflow-y: auto; overscroll-behavior: contain; padding: 30px 28px 24px; border-radius: 24px; background: #FFFFFF; color: var(--ink); }
+.pp-panel h2 { font-size: 1.375rem; margin: 0 0 6px; }
+.pp-panel h2:focus { outline: none; }
+.pp-lead { margin: 0 0 18px; font-size: .875rem; color: var(--mute); }
+.pp-panel h3 { margin: 18px 0 6px; font-size: 1rem; }
+.pp-panel p { margin: 0; font-size: .9375rem; line-height: 1.7; color: var(--ink); }
+.pp-panel a { color: var(--gold-deep); text-decoration: underline; text-underline-offset: 3px; }
+.pp-date { margin-top: 20px !important; font-size: .8125rem !important; color: var(--mute) !important; }
+.pp-actions { display: flex; justify-content: flex-end; margin-top: 20px; }
+.pp .btn-outline { background: transparent; color: var(--ink); border-color: var(--ink); }
+.pp-panel :focus-visible { outline-color: var(--gold-deep); }
+html.pp-open { overflow: hidden; }
 </style>
 </head>
 <body>
@@ -1257,7 +1273,7 @@ html.bgm-gate-open { overflow: hidden; }
       </div>
       <p class="status" id="share-status" role="status" aria-live="polite"></p>
     </div>
-    <footer class="foot"><span>© 정재우</span><em lang="en">Jae Woo Jeong, Ph.D.</em><small class="foot-note">이 사이트는 방문 통계를 위해 Google 애널리틱스를 사용합니다.</small></footer>
+    <footer class="foot"><span>© 정재우<button class="foot-link" type="button" id="privacy-open">개인정보처리방침</button></span><em lang="en">Jae Woo Jeong, Ph.D.</em></footer>
   </div>
 </section>
 
@@ -1633,6 +1649,57 @@ html.bgm-gate-open { overflow: hidden; }
       navigator.mediaSession.setActionHandler("play", function () { wantOn = true; remember(); start(); render(); });
     } catch (e) {}
   }
+})();
+</script>
+<div class="pp" id="privacy" role="dialog" aria-modal="true" aria-labelledby="privacy-title" hidden>
+  <div class="pp-panel">
+    <h2 id="privacy-title" tabindex="-1">개인정보처리방침</h2>
+    <p class="pp-lead">정재우 포트폴리오(jjw-phd.github.io)는 방문자의 정보를 다음과 같이 다룹니다.</p>
+    <h3>직접 수집하는 개인정보</h3>
+    <p>이 사이트에는 회원가입이나 입력 양식이 없어, 이름이나 연락처 같은 개인정보를 직접 수집하지 않습니다.</p>
+    <h3>방문 통계 (Google 애널리틱스)</h3>
+    <p>사이트 이용 현황을 파악하기 위해 Google LLC의 Google 애널리틱스를 사용합니다. 쿠키를 이용해 방문 일시, 본 화면, 대략적인 접속 지역(도시 단위), 기기와 브라우저 종류, 들어온 경로를 수집합니다. IP 주소는 저장되지 않으며, 수집된 정보는 개인을 알아볼 수 없는 통계로만 확인합니다. 정보는 Google 애널리틱스 설정에 따라 최대 14개월 보관된 뒤 자동으로 삭제됩니다. 자세한 처리 방식은 <a href="https://policies.google.com/privacy?hl=ko" target="_blank" rel="noopener">Google 개인정보처리방침</a>과 <a href="https://policies.google.com/technologies/partner-sites?hl=ko" target="_blank" rel="noopener">Google이 파트너 사이트의 정보를 사용하는 방식</a>에서 확인할 수 있습니다.</p>
+    <h3>수집을 원하지 않을 때</h3>
+    <p>브라우저 설정에서 쿠키 저장을 거부하거나 <a href="https://tools.google.com/dlpage/gaoptout?hl=ko" target="_blank" rel="noopener">Google 애널리틱스 차단 부가기능</a>을 설치하면 방문 통계에 포함되지 않습니다. 쿠키를 거부해도 사이트를 이용하는 데는 지장이 없습니다.</p>
+    <h3>방문자 기기에만 저장되는 정보</h3>
+    <p>배경음악을 켜거나 끈 선택은 다음 방문 때 그대로 적용되도록 방문자의 브라우저에만 저장되며, 외부로 전송되지 않습니다.</p>
+    <h3>문의</h3>
+    <p>개인정보와 관련한 문의는 정재우(<a href="mailto:jaewoojung0923@gmail.com">jaewoojung0923@gmail.com</a>)에게 메일로 보내 주세요.</p>
+    <p class="pp-date">시행일: 2026년 12월 1일</p>
+    <div class="pp-actions"><button class="btn btn-outline" type="button" id="privacy-close">닫기</button></div>
+  </div>
+</div>
+<script>
+(function () {
+  var dlg = document.getElementById("privacy");
+  var openBtn = document.getElementById("privacy-open");
+  if (!dlg || !openBtn) return;
+  var closeBtn = document.getElementById("privacy-close");
+  var title = document.getElementById("privacy-title");
+  function onKey(e) {
+    if (e.key === "Escape") { close(); return; }
+    if (e.key !== "Tab") return;
+    var items = dlg.querySelectorAll("a[href], button");
+    var first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === title)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+  function open() {
+    dlg.hidden = false;
+    document.documentElement.classList.add("pp-open");
+    dlg.querySelector(".pp-panel").scrollTop = 0;
+    try { title.focus({ preventScroll: true }); } catch (e) { title.focus(); }
+    document.addEventListener("keydown", onKey);
+  }
+  function close() {
+    dlg.hidden = true;
+    document.documentElement.classList.remove("pp-open");
+    document.removeEventListener("keydown", onKey);
+    openBtn.focus();
+  }
+  openBtn.addEventListener("click", open);
+  closeBtn.addEventListener("click", close);
+  dlg.addEventListener("click", function (e) { if (e.target === dlg) close(); });
 })();
 </script>
 <script>
