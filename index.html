@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<!-- Google tag (Google Analytics) -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PR74F3X9"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>정재우 포트폴리오</title>
@@ -651,6 +658,7 @@ details.more > summary::-webkit-details-marker { display: none; }
 .bgm-gate-note { margin: 24px 0 0; font-size: .8125rem; line-height: 1.6; color: rgb(255 255 255 / .62); }
 html.bgm-gate-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .bgm-gate { transition: none; } }
+.foot-note { flex-basis: 100%; font-size: .75rem; color: rgb(255 255 255 / .42); }
 </style>
 </head>
 <body>
@@ -1249,7 +1257,7 @@ html.bgm-gate-open { overflow: hidden; }
       </div>
       <p class="status" id="share-status" role="status" aria-live="polite"></p>
     </div>
-    <footer class="foot"><span>© 정재우</span><em lang="en">Jae Woo Jeong, Ph.D.</em></footer>
+    <footer class="foot"><span>© 정재우</span><em lang="en">Jae Woo Jeong, Ph.D.</em><small class="foot-note">이 사이트는 방문 통계를 위해 Google 애널리틱스를 사용합니다.</small></footer>
   </div>
 </section>
 
@@ -1625,6 +1633,41 @@ html.bgm-gate-open { overflow: hidden; }
       navigator.mediaSession.setActionHandler("play", function () { wantOn = true; remember(); start(); render(); });
     } catch (e) {}
   }
+})();
+</script>
+<script>
+(function () {
+  if (typeof window.gtag !== "function") return;
+  var seen = {};
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var id = en.target.id;
+        if (en.isIntersecting && !seen[id]) {
+          seen[id] = true;
+          gtag("event", "section_view", { section_id: id });
+          io.unobserve(en.target);
+        }
+      });
+    }, { rootMargin: "-40% 0px -40% 0px", threshold: 0 });
+    document.querySelectorAll("section[id]").forEach(function (s) { io.observe(s); });
+  }
+  var played = [];
+  document.addEventListener("play", function (e) {
+    var v = e.target;
+    if (v.tagName !== "VIDEO" || played.indexOf(v) >= 0) return;
+    played.push(v);
+    var src = v.currentSrc || (v.querySelector("source") || {}).src || "";
+    gtag("event", "video_start", { video_file: src.split("/").pop() });
+  }, true);
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest && e.target.closest(".bgm-gate-go, .bgm-gate-skip, #bgm-toggle");
+    if (!t) return;
+    var action = t.classList.contains("bgm-gate-go") ? "welcome_with_music"
+      : t.classList.contains("bgm-gate-skip") ? "welcome_without_music"
+      : (t.classList.contains("is-on") ? "music_off" : "music_on");
+    gtag("event", "music_control", { action: action });
+  }, true);
 })();
 </script>
 </body>
